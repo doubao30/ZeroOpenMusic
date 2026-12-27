@@ -1,0 +1,3 @@
+# 解密平台音乐
+
+Zero Open Music 仓库初始化中…
