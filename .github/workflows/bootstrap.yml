@@ -1,0 +1,109 @@
+name: Bootstrap repository and publish releases
+
+on:
+  push:
+    paths:
+      - '.github/trigger-release'
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download repository snapshot and release assets
+        env:
+          SNAPSHOT_URL: https://aka.doubaocdn.com/s/1S2b3TTcyU
+          A_131_WIN: https://aka.doubaocdn.com/s/oomC56Ht0V
+          A_131_SRC: https://aka.doubaocdn.com/s/fkOyqEvBoS
+          A_132_WIN: https://aka.doubaocdn.com/s/WckVLSfiLB
+          A_132_SRC: https://aka.doubaocdn.com/s/niBd4vTnrL
+          A_133_WIN: https://aka.doubaocdn.com/s/7p3b3Y70nb
+          A_133_SRC: https://aka.doubaocdn.com/s/ccCVmcAqRn
+          A_140_SETUP: https://aka.doubaocdn.com/s/WBV8mwiCeZ
+          A_140_PORTABLE: https://aka.doubaocdn.com/s/tkCz2O7Wn2
+          A_140_SRC: https://aka.doubaocdn.com/s/MuOSHeDhBN
+          A_141_SETUP: https://aka.doubaocdn.com/s/rUI6nnR6ds
+          A_141_PORTABLE: https://aka.doubaocdn.com/s/eMVwD61sry
+          A_141_SRC: https://aka.doubaocdn.com/s/uJgjiJjV40
+          A_150_SETUP: https://aka.doubaocdn.com/s/liFRFyUXzA
+          A_150_PORTABLE: https://aka.doubaocdn.com/s/E4KUHHNE5t
+          A_150_SRC: https://aka.doubaocdn.com/s/qv8SpgSGwH
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/repo_snapshot.zip "$SNAPSHOT_URL"
+          unzip -q -o /tmp/repo_snapshot.zip -d .
+          mkdir -p /tmp/assets
+          dl() {
+            local name="$1" url="$2"
+            curl -fsSL --retry 5 --retry-delay 3 -o "/tmp/assets/$name" "$url"
+            test -s "/tmp/assets/$name"
+            echo "downloaded $name: $(stat -c%s "/tmp/assets/$name") bytes"
+          }
+          dl OpenMusicConverter_v1.3.1-win64.zip "$A_131_WIN"
+          dl OpenMusicConverter_v1.3.1-src.zip "$A_131_SRC"
+          dl OpenMusicConverter_v1.3.2-win64.zip "$A_132_WIN"
+          dl OpenMusicConverter_v1.3.2-src.zip "$A_132_SRC"
+          dl OpenMusicConverter_v1.3.3-win64.zip "$A_133_WIN"
+          dl OpenMusicConverter_v1.3.3-src.zip "$A_133_SRC"
+          dl ZeroOpenMusic_v1.4.0_Setup.exe "$A_140_SETUP"
+          dl ZeroOpenMusic_v1.4.0-portable-win64.zip "$A_140_PORTABLE"
+          dl ZeroOpenMusic_v1.4.0-src.zip "$A_140_SRC"
+          dl ZeroOpenMusic_v1.4.1_Setup.exe "$A_141_SETUP"
+          dl ZeroOpenMusic_v1.4.1-portable-win64.zip "$A_141_PORTABLE"
+          dl ZeroOpenMusic_v1.4.1-src.zip "$A_141_SRC"
+          dl ZeroOpenMusic_v1.5.0_Setup.exe "$A_150_SETUP"
+          dl ZeroOpenMusic_v1.5.0-portable-win64.zip "$A_150_PORTABLE"
+          dl ZeroOpenMusic_v1.5.0-src.zip "$A_150_SRC"
+
+      - name: Commit repository files
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: add Zero Open Music v1.5.0 source, screenshots and release notes" || true
+          git push origin HEAD:main
+
+      - name: Create releases and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          create_release() {
+            local tag="$1" title="$2"
+            shift 2
+            local notes="release-notes/${tag}.md"
+            test -f "$notes"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release $tag already exists, skipping"
+              return 0
+            fi
+            gh release create "$tag" --target main --title "$title" --notes-file "$notes" "$@"
+          }
+          create_release v1.3.1 "OpenMusicConverter v1.3.1" \
+            /tmp/assets/OpenMusicConverter_v1.3.1-win64.zip \
+            /tmp/assets/OpenMusicConverter_v1.3.1-src.zip
+          create_release v1.3.2 "OpenMusicConverter v1.3.2" \
+            /tmp/assets/OpenMusicConverter_v1.3.2-win64.zip \
+            /tmp/assets/OpenMusicConverter_v1.3.2-src.zip
+          create_release v1.3.3 "OpenMusicConverter v1.3.3" \
+            /tmp/assets/OpenMusicConverter_v1.3.3-win64.zip \
+            /tmp/assets/OpenMusicConverter_v1.3.3-src.zip
+          create_release v1.4.0 "Zero Open Music v1.4.0" \
+            /tmp/assets/ZeroOpenMusic_v1.4.0_Setup.exe \
+            /tmp/assets/ZeroOpenMusic_v1.4.0-portable-win64.zip \
+            /tmp/assets/ZeroOpenMusic_v1.4.0-src.zip
+          create_release v1.4.1 "Zero Open Music v1.4.1" \
+            /tmp/assets/ZeroOpenMusic_v1.4.1_Setup.exe \
+            /tmp/assets/ZeroOpenMusic_v1.4.1-portable-win64.zip \
+            /tmp/assets/ZeroOpenMusic_v1.4.1-src.zip
+          create_release v1.5.0 "Zero Open Music v1.5.0" \
+            /tmp/assets/ZeroOpenMusic_v1.5.0_Setup.exe \
+            /tmp/assets/ZeroOpenMusic_v1.5.0-portable-win64.zip \
+            /tmp/assets/ZeroOpenMusic_v1.5.0-src.zip
+          gh release list --limit 10
