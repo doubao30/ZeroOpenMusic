@@ -15,50 +15,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download repository snapshot and release assets
-        env:
-          SNAPSHOT_URL: https://aka.doubaocdn.com/s/1S2b3TTcyU
-          A_131_WIN: https://aka.doubaocdn.com/s/oomC56Ht0V
-          A_131_SRC: https://aka.doubaocdn.com/s/fkOyqEvBoS
-          A_132_WIN: https://aka.doubaocdn.com/s/WckVLSfiLB
-          A_132_SRC: https://aka.doubaocdn.com/s/niBd4vTnrL
-          A_133_WIN: https://aka.doubaocdn.com/s/7p3b3Y70nb
-          A_133_SRC: https://aka.doubaocdn.com/s/ccCVmcAqRn
-          A_140_SETUP: https://aka.doubaocdn.com/s/WBV8mwiCeZ
-          A_140_PORTABLE: https://aka.doubaocdn.com/s/tkCz2O7Wn2
-          A_140_SRC: https://aka.doubaocdn.com/s/MuOSHeDhBN
-          A_141_SETUP: https://aka.doubaocdn.com/s/rUI6nnR6ds
-          A_141_PORTABLE: https://aka.doubaocdn.com/s/eMVwD61sry
-          A_141_SRC: https://aka.doubaocdn.com/s/uJgjiJjV40
-          A_150_SETUP: https://aka.doubaocdn.com/s/liFRFyUXzA
-          A_150_PORTABLE: https://aka.doubaocdn.com/s/E4KUHHNE5t
-          A_150_SRC: https://aka.doubaocdn.com/s/qv8SpgSGwH
+      - name: Download repository archive and release assets
         run: |
           set -euo pipefail
-          curl -fsSL --retry 5 --retry-delay 3 -o /tmp/repo_snapshot.zip "$SNAPSHOT_URL"
-          unzip -q -o /tmp/repo_snapshot.zip -d .
+          curl -fsSL --connect-timeout 20 --max-time 240 --retry 3 --retry-delay 3 \
+            -o /tmp/repo_archive.zip \
+            "https://gitee.com/zeroapp/ZeroOpenMusic/repository/archive/master.zip"
+          mkdir -p /tmp/repo_archive
+          unzip -q -o /tmp/repo_archive.zip -d /tmp/repo_archive
+          src="$(find /tmp/repo_archive -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -f "$src/README.md"
+          cp -a "$src"/. .
           mkdir -p /tmp/assets
           dl() {
-            local name="$1" url="$2"
-            curl -fsSL --retry 5 --retry-delay 3 -o "/tmp/assets/$name" "$url"
+            local ver="$1" name="$2"
+            local url="https://gitee.com/zeroapp/ZeroOpenMusic/releases/download/${ver}/${name}"
+            curl -fsSL --connect-timeout 20 --max-time 600 --retry 5 --retry-delay 3 \
+              -o "/tmp/assets/$name" "$url"
             test -s "/tmp/assets/$name"
             echo "downloaded $name: $(stat -c%s "/tmp/assets/$name") bytes"
           }
-          dl OpenMusicConverter_v1.3.1-win64.zip "$A_131_WIN"
-          dl OpenMusicConverter_v1.3.1-src.zip "$A_131_SRC"
-          dl OpenMusicConverter_v1.3.2-win64.zip "$A_132_WIN"
-          dl OpenMusicConverter_v1.3.2-src.zip "$A_132_SRC"
-          dl OpenMusicConverter_v1.3.3-win64.zip "$A_133_WIN"
-          dl OpenMusicConverter_v1.3.3-src.zip "$A_133_SRC"
-          dl ZeroOpenMusic_v1.4.0_Setup.exe "$A_140_SETUP"
-          dl ZeroOpenMusic_v1.4.0-portable-win64.zip "$A_140_PORTABLE"
-          dl ZeroOpenMusic_v1.4.0-src.zip "$A_140_SRC"
-          dl ZeroOpenMusic_v1.4.1_Setup.exe "$A_141_SETUP"
-          dl ZeroOpenMusic_v1.4.1-portable-win64.zip "$A_141_PORTABLE"
-          dl ZeroOpenMusic_v1.4.1-src.zip "$A_141_SRC"
-          dl ZeroOpenMusic_v1.5.0_Setup.exe "$A_150_SETUP"
-          dl ZeroOpenMusic_v1.5.0-portable-win64.zip "$A_150_PORTABLE"
-          dl ZeroOpenMusic_v1.5.0-src.zip "$A_150_SRC"
+          dl v1.3.1 OpenMusicConverter_v1.3.1-win64.zip
+          dl v1.3.1 OpenMusicConverter_v1.3.1-src.zip
+          dl v1.3.2 OpenMusicConverter_v1.3.2-win64.zip
+          dl v1.3.2 OpenMusicConverter_v1.3.2-src.zip
+          dl v1.3.3 OpenMusicConverter_v1.3.3-win64.zip
+          dl v1.3.3 OpenMusicConverter_v1.3.3-src.zip
+          dl v1.4.0 ZeroOpenMusic_v1.4.0_Setup.exe
+          dl v1.4.0 ZeroOpenMusic_v1.4.0-portable-win64.zip
+          dl v1.4.0 ZeroOpenMusic_v1.4.0-src.zip
+          dl v1.4.1 ZeroOpenMusic_v1.4.1_Setup.exe
+          dl v1.4.1 ZeroOpenMusic_v1.4.1-portable-win64.zip
+          dl v1.4.1 ZeroOpenMusic_v1.4.1-src.zip
+          dl v1.5.0 ZeroOpenMusic_v1.5.0_Setup.exe
+          dl v1.5.0 ZeroOpenMusic_v1.5.0-portable-win64.zip
+          dl v1.5.0 ZeroOpenMusic_v1.5.0-src.zip
 
       - name: Commit repository files
         run: |
