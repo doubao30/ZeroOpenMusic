@@ -1,10 +1,28 @@
-# Zero Open Music
+# 解密平台音乐
 
-作者 GitHub：https://github.com/doubao30
+**Zero Open Music（简称 zero）** 是一款界面简洁的 Windows 音乐解密与格式转换工具：把 QQ 音乐、酷狗音乐、网易云音乐、酷我音乐、喜马拉雅/虾米等平台的加密音频，一键转换成通用的 FLAC / MP3 / OGG 等格式。
 
-在开源项目 [louhui-hello/openmusic](https://github.com/louhui-hello/openmusic)（GPL-3.0）基础上修改的 Windows 桌面小工具。
+- GitHub：https://github.com/doubao30/ZeroOpenMusic
+- Gitee：https://gitee.com/zeroapp/ZeroOpenMusic
+- 作者 GitHub：https://github.com/doubao30
 
-**只保留「把加密音频转换为通用音频格式」这一个功能**：没有封面下载、歌词下载、MV 下载、刮削、播放器，也不联网。
+## 软件截图
+
+### 主界面
+
+![Zero Open Music 主界面](screenshots/main-v1.5.0.png)
+
+### 启动自动更新提示
+
+![Zero Open Music 自动更新提示](screenshots/update-v1.5.0.png)
+
+### 设置 · 帮助与检查更新
+
+![Zero Open Music 帮助页](screenshots/help-v1.5.0.png)
+
+### 软件 Logo
+
+![Zero Open Music Logo](screenshots/logo-v1.5.0.png)
 
 ## 支持格式
 
