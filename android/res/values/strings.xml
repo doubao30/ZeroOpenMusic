@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zero Open Music</string>
+    <string name="version">v1.6.0</string>
+    <string name="settings">设置</string>
+    <string name="select_files">选择文件</string>
+    <string name="select_folder">选择文件夹</string>
+    <string name="clear">清空</string>
+    <string name="no_files">已选 0 个文件</string>
+    <string name="empty_files">尚未选择文件\n点击上方「选择文件」或「选择文件夹」\n支持多选与整个文件夹导入</string>
+    <string name="output_dir">输出目录（默认：本应用专属 Music/Zero Open Music；可切换到自定义文件夹）</string>
+    <string name="choose_output">选择…</string>
+    <string name="open_output">打开</string>
+    <string name="start">开始转换</string>
+    <string name="stop">停止</string>
+    <string name="progress_default">0/0</string>
+    <string name="ready">就绪</string>
+</resources>

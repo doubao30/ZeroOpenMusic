@@ -1,6 +1,8 @@
 # 解密平台音乐
 
-**Zero Open Music（简称 zero）** 是一款界面简洁的 Windows 音乐解密与格式转换工具：把 QQ 音乐、酷狗音乐、网易云音乐、酷我音乐、喜马拉雅/虾米等平台的加密音频，一键转换成通用的 FLAC / MP3 / OGG 等格式。
+**Zero Open Music（简称 zero）** 是一款界面简洁的 **Windows / Android** 音乐解密与格式转换工具：把 QQ 音乐、酷狗音乐、网易云音乐、酷我音乐、喜马拉雅/虾米等平台的加密音频，一键转换成通用的 FLAC / MP3 / OGG 等格式。
+
+> **现已支持 Android（安卓）**：v1.6.0 起同时提供 Windows 安装版、Windows 便携版、Android APK 和完整源码，Android 端支持横竖屏自适应与界面动画。
 
 - GitHub：https://github.com/doubao30/ZeroOpenMusic
 - Gitee：https://gitee.com/zeroapp/ZeroOpenMusic
@@ -10,32 +12,32 @@
 
 ### 主界面
 
-![Zero Open Music 主界面](screenshots/main-v1.5.0.png)
+![Zero Open Music 主界面](screenshots/main-v1.6.0.png)
 
 ### 启动自动更新提示
 
-![Zero Open Music 自动更新提示](screenshots/update-v1.5.0.png)
+![Zero Open Music 自动更新提示](screenshots/update-v1.6.0.png)
 
 ### 设置 · 帮助与检查更新
 
-![Zero Open Music 帮助页](screenshots/help-v1.5.0.png)
+![Zero Open Music 帮助页](screenshots/help-v1.6.0.png)
 
 ### 软件 Logo
 
-![Zero Open Music Logo](screenshots/logo-v1.5.0.png)
+![Zero Open Music Logo](screenshots/logo-v1.6.0.png)
 
 ## 支持格式
 
-| 平台 | 加密后缀 | 输出格式 | 解密方式 |
-| --- | --- | --- | --- |
-| QQ 音乐 | `.mflac` / `.mflac0` | `.flac` | 本地离线解密 或 客户端协同解密（二选一） |
-| QQ 音乐 | `.mgg` / `.mgg1` | `.ogg` | 同上 |
-| 酷狗音乐 | `.kgm` / `.kgma` / `.vpr` | `.flac` / `.mp3` / `.ogg` 等（按文件实际内容） | 内置离线解密 |
-| 网易云音乐 | `.ncm` | `.flac` / `.mp3` 等（按文件实际内容） | 内置离线解密 |
-| 酷我音乐 | `.kwm` | `.flac` / `.mp3` 等（按文件实际内容） | 内置离线解密 |
-| 喜马拉雅 / 虾米 | `.xm` | `.flac` / `.mp3` / `.wav` / `.m4a` | 内置离线解密 |
+| 平台 | 加密后缀 | 输出格式 | Windows 解密方式 | Android 支持 |
+| --- | --- | --- | --- | --- |
+| QQ 音乐 | `.mflac` / `.mflac0` | `.flac` | 本地离线解密 或 客户端协同解密（二选一） | 暂不支持（需 Windows 版 QQ 音乐组件） |
+| QQ 音乐 | `.mgg` / `.mgg1` | `.ogg` | 同上 | 暂不支持（需 Windows 版 QQ 音乐组件） |
+| 酷狗音乐 | `.kgm` / `.kgma` / `.vpr` | `.flac` / `.mp3` / `.ogg` 等（按文件实际内容） | 内置离线解密 | 支持（内置离线解密） |
+| 网易云音乐 | `.ncm` | `.flac` / `.mp3` 等（按文件实际内容） | 内置离线解密 | 支持（内置离线解密） |
+| 酷我音乐 | `.kwm` | `.flac` / `.mp3` 等（按文件实际内容） | 内置离线解密 | 支持（内置离线解密） |
+| 喜马拉雅 / 虾米 | `.xm` | `.flac` / `.mp3` / `.wav` / `.m4a` | 内置离线解密 | 支持（内置离线解密） |
 
-酷狗、网易云、酷我、喜马拉雅/虾米格式全部由程序内置算法离线解密，**不需要安装或打开对应音乐客户端**；只选这些格式时程序也不会检查或启动 QQ 音乐。
+酷狗、网易云、酷我、喜马拉雅/虾米格式全部由程序内置算法离线解密，**不需要安装或打开对应音乐客户端**；只选这些格式时程序也不会检查或启动 QQ 音乐。Android 版同样内置这些离线解密算法；QQ 音乐加密格式依赖 Windows 版 QQ 音乐组件，安卓端请在 Windows 版中转换。
 
 ## 功能
 
@@ -56,19 +58,34 @@
 - 界面纯黑白，自动跟随系统的浅色 / 深色模式（出错时状态提示行会变红并加粗）
 - 「设置」里新增「帮助」选项页，有问题可联系邮箱：z18126222832@icloud.com
 - 转换过程有进度条和日志（QQ 音乐两种模式的进度都会逐文件更新；其他平台文件在后台线程逐个转换，同样实时显示进度）
+- **Windows 便携版自动更新**：便携版每次打开自动检查新版本；发现新版本后弹窗显示当前版本、最新版本号和本次更新内容，点击「立即更新」会优先从 Gitee 下载便携版更新包，Gitee 不可用时自动改用 GitHub；更新包保存在**当前软件所在的文件夹**（放在桌面就下载到桌面，放在下载文件夹就下载到下载文件夹），文件名为 `Zero Open Music_版本号.zip`，下载完成后可点「打开文件夹」查看
+- **Windows 安装版自动更新**：继续自动下载安装包到临时目录并启动安装程序，弹窗同步显示版本号与更新内容
+- **Android 版**：横竖屏自适应（竖屏单列，横屏自动切换左右双栏），带标题/Logo 入场、文件列表项、按钮按压缩放和进度条平滑动画；默认输出到应用专属的 `Music/Zero Open Music` 文件夹，也可以选择自定义文件夹；启动时自动检查 GitHub 最新版本，弹窗显示版本号与更新内容，点击「立即更新」优先打开 Gitee 下载地址，Gitee 不可用时自动回退 GitHub
 
 ## 使用
 
 ### 安装版
 
-1. 双击 `ZeroOpenMusic_v1.5.0_Setup.exe`
+1. 双击 `ZeroOpenMusic_v1.6.0_Setup.exe`
 2. 安装程序会自动安装到当前用户的 `%LOCALAPPDATA%\Programs\Zero Open Music`，并创建桌面快捷方式和开始菜单快捷方式
 3. 安装完成后勾选「立即运行 Zero Open Music」即可打开
 
 ### 便携版
 
-1. 解压 `ZeroOpenMusic_v1.5.0-portable-win64.zip` 到任意文件夹（请整文件夹使用，不要只复制 exe）
+1. 解压 `ZeroOpenMusic_v1.6.0-portable-win64.zip` 到任意文件夹（请整文件夹使用，不要只复制 exe）
 2. 双击文件夹里的 `Zero Open Music.exe`，无需安装
+
+### Android（安卓）版
+
+1. 下载并安装 `ZeroOpenMusic_v1.6.0-android.apk`（支持 Android 6.0 及以上）
+2. 打开后点「选择文件」（可多选）或「选择文件夹」导入加密音频；默认输出到应用专属的 `Music/Zero Open Music`，也可以点「选择…」切换到自定义文件夹
+3. 点「开始转换」；竖屏、横屏都可正常使用，横屏会自动变为左右双栏布局
+4. 安卓版启动时会自动检查更新；发现新版本会弹出版本号与更新内容，点「立即更新」优先前往 Gitee 下载最新 APK，Gitee 不可用时自动改用 GitHub
+5. 安卓版内置离线解密支持酷狗 `.kgm` / `.kgma` / `.vpr`、网易云 `.ncm`、酷我 `.kwm`、喜马拉雅/虾米 `.xm`；QQ 音乐 `.mflac` / `.mgg` 需要 Windows 版 QQ 音乐组件，请在 Windows 版中转换
+
+### Windows 便携版更新说明
+
+便携版每次启动都会自动检查新版本。发现新版本后弹窗会写明新版本号和更新内容；点击「立即更新」后，更新包会自动保存到**当前便携版所在的文件夹**，命名为 `Zero Open Music_版本号.zip`（例如便携版放在桌面，就保存到桌面；放在「下载」文件夹，就保存到「下载」文件夹）。下载源同时挂载 Gitee 与 GitHub，优先使用 Gitee，Gitee 无法使用时自动回退 GitHub。
 
 ### 操作步骤
 
@@ -115,6 +132,16 @@
 
 ## 从源码构建
 
+### Android APK
+
+```bash
+# 需要 JDK 17、Android SDK platform 34 与 build-tools 34.0.0
+ANDROID_SDK_ROOT=/path/to/android-sdk bash android/build_apk.sh
+# 输出：android/build/ZeroOpenMusic_v1.6.0-android.apk
+```
+
+### Windows
+
 环境要求（本机已装好）：
 
 - Qt 6.12.0（`mingw_64`）+ Qt Tools：`mingw1310_64`、`CMake_64`、`Ninja`、`llvm-mingw2217_64`
@@ -142,6 +169,16 @@ ZeroOpenMusic/
 ├─ LICENSE                  # GPL-3.0
 ├─ README.md
 ├─ CHANGELOG.md
+├─ android/
+│  ├─ AndroidManifest.xml   # Android 清单（minSdk 23 / targetSdk 34）
+│  ├─ build_apk.sh          # 手工构建 APK 脚本（aapt2 + javac + d8 + apksigner）
+│  ├─ java/com/zeroapp/zeroopenmusic/
+│  │  ├─ MainActivity.java  # 安卓主界面、横竖屏适配、动画、SAF 文件选择
+│  │  ├─ Decryptor.java     # KGM/VPR/NCM/KWM/XM 离线解密移植
+│  │  ├─ FileNaming.java    # 与桌面版一致的文件名重排规则
+│  │  ├─ UpdateChecker.java # 安卓启动更新检查（Gitee 优先 / GitHub 回退）
+│  │  └─ BuildConfig.java   # 版本信息（1.6.0 / 160）
+│  └─ res/                  # layout（竖屏）、layout-land（横屏）、图标、动画
 ├─ assets/
 │  ├─ app.ico               # Zero Open Music 多尺寸图标
 │  ├─ zero_logo.svg/.png    # 品牌 Logo 矢量稿与 PNG
@@ -164,7 +201,7 @@ ZeroOpenMusic/
 
 ## 实现说明
 
-- 原项目是 Qt/QML + Python（Frida 注入）双引擎；v1.0.0 去掉了 Python / Frida / 联网刮削，只保留离线引擎；v1.1.0 用原生 32 位模块补回了「客户端协同」能力，同样不依赖 Python / Frida；v1.2.0 修复了客户端模式进度回显、设置单选组互斥、拖拽与错误提示等问题；v1.3.0 新增酷狗 / 网易云 / 酷我 / 喜马拉雅等平台的内置离线解密，并把默认输出目录改为系统「音乐」文件夹；v1.3.2 在设置里新增「帮助」选项页（联系邮箱：z18126222832@icloud.com）；v1.3.3 把音质提示固定显示在「清空」按钮后和底部输出栏顶部；v1.4.0 正式更名为 Zero Open Music，并新增 Windows 安装版与便携版打包；v1.4.1 换回旧版三竖条 Logo 并优化下方的 Zero Open Music 字标；v1.5.0 新增启动自动更新检查（GitHub / Gitee 双源）与更新提示弹窗。
+- 原项目是 Qt/QML + Python（Frida 注入）双引擎；v1.0.0 去掉了 Python / Frida / 联网刮削，只保留离线引擎；v1.1.0 用原生 32 位模块补回了「客户端协同」能力，同样不依赖 Python / Frida；v1.2.0 修复了客户端模式进度回显、设置单选组互斥、拖拽与错误提示等问题；v1.3.0 新增酷狗 / 网易云 / 酷我 / 喜马拉雅等平台的内置离线解密，并把默认输出目录改为系统「音乐」文件夹；v1.3.2 在设置里新增「帮助」选项页（联系邮箱：z18126222832@icloud.com）；v1.3.3 把音质提示固定显示在「清空」按钮后和底部输出栏顶部；v1.4.0 正式更名为 Zero Open Music，并新增 Windows 安装版与便携版打包；v1.4.1 换回旧版三竖条 Logo 并优化下方的 Zero Open Music 字标；v1.5.0 新增启动自动更新检查（GitHub / Gitee 双源）与更新提示弹窗；v1.6.0 适配 Android（横竖屏、动画、APK 与源码）并让 Windows 便携版启动时检查更新、显示版本号与更新内容、把便携包下载到当前软件文件夹（Gitee 优先、GitHub 回退）。
 - **QQ 音乐本地离线解密（默认）**：64 位主程序 → 32 位 `OpenQQmusic.exe`（`clang --target=i686-w64-mingw32` 编译）→ 加载 QQ 音乐的 `QQMusicCommon.dll`，直接调用 `EncAndDesMediaFile` 解密，按 CPU 并行开 1~16 个进程。
 - **QQ 音乐客户端协同解密**：32 位宿主查找运行中的 `QQMusic.exe`（优先有窗口的进程），把 `omc_client.dll` 注入客户端进程，模块在工作线程内加载同一套导出函数并逐行处理任务；宿主在等待期间把 `results.txt` 的新增行实时回显给主程序（进度条逐文件刷新），在注入失败、模块超时、客户端退出、120 秒无响应等情况返回错误码。
 - **其他平台内置离线解密**（`src/PlatformDecrypt.cpp`，纯 C++ 实现，不联网、不依赖第三方库）：
@@ -173,6 +210,7 @@ ZeroOpenMusic/
   - 酷我 `.kwm`：读取文件头里的数字密钥并生成 32 字节掩码后 XOR 还原
   - 喜马拉雅 / 虾米 `.xm`：解析 `ifmt` 文件头里的格式、偏移和密钥后解密
   - 解密后按真实音频头自动判断输出后缀；辅助算法参考了开源项目 unlock-music（MIT）及其 KgmWasm 的公开实现
+- **Android 版实现**（`android/`，原生 Java + Android SDK，不依赖 Gradle / AndroidX）：`MainActivity` 使用 `layout/activity_main.xml`（竖屏单列）与 `layout-land/activity_main.xml`（横屏左右双栏，控件 ID 一致），旋转时保留文件列表、设置与转换任务并重播过渡动画；使用系统 SAF（`ACTION_OPEN_DOCUMENT` / `ACTION_OPEN_DOCUMENT_TREE`）选择文件、文件夹与自定义输出目录；`Decryptor.java` 逐字节移植 `PlatformDecrypt.cpp` 的 KGM / VPR / NCM / KWM / XM 离线算法；`UpdateChecker.java` 启动时访问 GitHub `releases/latest` 并弹窗，点击更新时优先检测 Gitee 下载地址、不可用则回退 GitHub。
 - 输出文件会检查文件头（`fLaC` / `OggS` / `ID3` 或 MP3 帧同步 / `RIFF WAVE` / `ftyp`），防止把失败产物当成成功。
 - 同名冲突自动加 ` (2)`；`跳过已存在的文件` 打开时直接跳过。
 - 界面全黑白：`QPalette` + QML `palette` 两层都改成了白/黑/灰；品牌图标采用旧版黑底白三竖条图形，下方配一行「Zero Open Music」小字。

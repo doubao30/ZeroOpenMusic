@@ -6,14 +6,14 @@ Unicode True
   !define PROJECT_DIR ".."
 !endif
 !ifndef RELEASE_DIR
-  !define RELEASE_DIR "${PROJECT_DIR}/../release/ZeroOpenMusic_v1.5.0"
+  !define RELEASE_DIR "${PROJECT_DIR}/../release/ZeroOpenMusic_v1.6.0"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "${PROJECT_DIR}/../ZeroOpenMusic_v1.5.0_Setup.exe"
+  !define OUTFILE "${PROJECT_DIR}/../ZeroOpenMusic_v1.6.0_Setup.exe"
 !endif
 
 !define APP_NAME "Zero Open Music"
-!define APP_VERSION "1.5.0"
+!define APP_VERSION "1.6.0"
 !define APP_PUBLISHER "doubao30"
 !define APP_EXE "Zero Open Music.exe"
 !define APP_UNINSTALL "Uninstall Zero Open Music.exe"
@@ -29,7 +29,7 @@ ShowUninstDetails show
 BrandingText "Zero Open Music"
 SetCompressor /SOLID lzma
 
-VIProductVersion "1.5.0.0"
+VIProductVersion "1.6.0.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"

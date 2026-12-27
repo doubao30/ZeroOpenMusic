@@ -771,6 +771,15 @@ ApplicationWindow {
             }
 
             Text {
+                visible: updater.portable
+                Layout.fillWidth: true
+                text: "便携版更新包会下载到当前软件所在的文件夹，文件名：Zero Open Music_" + updater.latestVersion + ".zip"
+                color: win.fgDim
+                font.pixelSize: 12
+                wrapMode: Text.Wrap
+            }
+
+            Text {
                 visible: updater.downloadText.length > 0
                 Layout.fillWidth: true
                 text: updater.downloadText
@@ -796,6 +805,11 @@ ApplicationWindow {
                     text: "打开下载页"
                     onClicked: updater.openReleasePage()
                 }
+                Button {
+                    visible: updater.downloadFinished
+                    text: "打开文件夹"
+                    onClicked: updater.openDownloadFolder()
+                }
                 Item { Layout.fillWidth: true }
                 Button {
                     text: "稍后"
@@ -805,8 +819,9 @@ ApplicationWindow {
                 }
                 Button {
                     text: updater.downloading ? "下载中…"
-                          : (updater.downloadError ? "重试下载" : "立即更新")
-                    enabled: !updater.downloading
+                          : (updater.downloadFinished ? "已下载"
+                             : (updater.downloadError ? "重试下载" : "立即更新"))
+                    enabled: !updater.downloading && !updater.downloadFinished
                     Layout.preferredWidth: 100
                     onClicked: updater.downloadAndInstall()
                 }

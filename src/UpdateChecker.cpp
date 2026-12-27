@@ -60,6 +60,15 @@ QString UpdateChecker::currentVersion() const
     return normalizeVersion(QString::fromLatin1(APP_VERSION));
 }
 
+bool UpdateChecker::portable() const
+{
+    const QString overridePortable = qEnvironmentVariable("ZERO_OM_PORTABLE").trimmed();
+    if (!overridePortable.isEmpty()) {
+        return overridePortable == QStringLiteral("1") || overridePortable.compare(QStringLiteral("true"), Qt::CaseInsensitive) == 0;
+    }
+    return QFileInfo::exists(QCoreApplication::applicationDirPath() + QStringLiteral("/portable.marker"));
+}
+
 QUrl UpdateChecker::latestReleaseUrl(bool gitee)
 {
     if (gitee) {
@@ -74,7 +83,6 @@ QString UpdateChecker::normalizeVersion(QString version)
     while (version.startsWith(QLatin1Char('v'), Qt::CaseInsensitive)) {
         version.remove(0, 1);
     }
-    // 只取 x.y.z 部分，兼容 v1.5.0-beta 之类的 tag
     const QStringList parts = version.split(QLatin1Char('-'));
     return parts.isEmpty() ? version : parts.first().trimmed();
 }
@@ -109,13 +117,11 @@ QString UpdateChecker::plainNotes(const QString &markdown)
         } else if (trimmed.startsWith(QStringLiteral("- ")) || trimmed.startsWith(QStringLiteral("* "))) {
             output.append(QStringLiteral("• %1").arg(stripMarkdownInline(trimmed.mid(2)).trimmed()));
         } else if (trimmed.startsWith(QLatin1Char('|'))) {
-            // 更新说明里可能附带下载资产表格，对话框里不展开表格
             continue;
         } else {
             output.append(stripMarkdownInline(trimmed));
         }
     }
-    // 压缩多余空行
     QString result;
     bool previousBlank = false;
     for (const QString &line : output) {
@@ -137,13 +143,15 @@ void UpdateChecker::checkForUpdates()
     if (m_checking) {
         return;
     }
-    // 每次检查前重置结果，确保手动再次检查时仍能弹出提示框
     m_updateAvailable = false;
     m_latestVersion.clear();
     m_releaseTitle.clear();
     m_releaseNotes.clear();
     m_releasePageUrl.clear();
     m_downloadUrl.clear();
+    m_downloadUrls.clear();
+    m_downloadSourceLabel.clear();
+    m_downloadFinished = false;
     m_checkMessage.clear();
     m_results.clear();
     m_pendingReplies.clear();
@@ -161,7 +169,6 @@ void UpdateChecker::checkForUpdates()
     fetchRelease(latestReleaseUrl(false), QStringLiteral("GitHub"));
     fetchRelease(latestReleaseUrl(true), QStringLiteral("Gitee"));
 
-    // 网络异常时不让检查状态无限期悬挂
     QTimer::singleShot(kCheckTimeoutMs, this, [this]() {
         if (!m_checking) {
             return;
@@ -216,9 +223,7 @@ UpdateChecker::ReleaseInfo UpdateChecker::parseRelease(const QByteArray &data, c
             : QStringLiteral("https://github.com/doubao30/ZeroOpenMusic/releases/tag/v%1").arg(info.version);
     }
 
-    // 优先选择安装版 Setup.exe；没有则回退到任意 .exe，再回退到发布页
     const QJsonArray assets = root.value(QStringLiteral("assets")).toArray();
-    QString fallbackExe;
     for (const QJsonValue &value : assets) {
         const QJsonObject asset = value.toObject();
         const QString name = asset.value(QStringLiteral("name")).toString();
@@ -229,17 +234,16 @@ UpdateChecker::ReleaseInfo UpdateChecker::parseRelease(const QByteArray &data, c
         if (url.isEmpty() || name.isEmpty()) {
             continue;
         }
-        if (name.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)
-            && name.contains(QStringLiteral("Setup"), Qt::CaseInsensitive)) {
-            info.downloadUrl = url;
-            break;
+        const QString lower = name.toLower();
+        if (lower.endsWith(QStringLiteral(".exe")) && lower.contains(QStringLiteral("setup"))) {
+            if (info.setupUrl.isEmpty()) {
+                info.setupUrl = url;
+            }
+        } else if (lower.endsWith(QStringLiteral(".zip")) && lower.contains(QStringLiteral("portable"))) {
+            if (info.portableUrl.isEmpty()) {
+                info.portableUrl = url;
+            }
         }
-        if (fallbackExe.isEmpty() && name.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive)) {
-            fallbackExe = url;
-        }
-    }
-    if (info.downloadUrl.isEmpty()) {
-        info.downloadUrl = fallbackExe;
     }
     info.valid = true;
     return info;
@@ -280,7 +284,8 @@ void UpdateChecker::finishCheck()
         if (!item.valid) {
             continue;
         }
-        if (!best.valid || versionGreater(item.version, best.version)) {
+        if (!best.valid || versionGreater(item.version, best.version)
+            || (item.version == best.version && item.source == QStringLiteral("Gitee"))) {
             best = item;
         }
     }
@@ -294,8 +299,45 @@ void UpdateChecker::finishCheck()
         if (m_releaseNotes.isEmpty()) {
             m_releaseNotes = QStringLiteral("新版本 v%1 已发布，请前往发布页面查看更新内容。").arg(best.version);
         }
-        m_releasePageUrl = best.pageUrl;
-        m_downloadUrl = best.downloadUrl;
+        m_downloadUrls.clear();
+        QString giteeUrl;
+        QString githubUrl;
+        QString giteePage;
+        QString githubPage;
+        for (const ReleaseInfo &item : std::as_const(m_results)) {
+            if (!item.valid || item.version != best.version) {
+                continue;
+            }
+            const QString assetUrl = portable() ? item.portableUrl : item.setupUrl;
+            if (item.source == QStringLiteral("Gitee")) {
+                giteeUrl = assetUrl;
+                giteePage = item.pageUrl;
+            } else if (item.source == QStringLiteral("GitHub")) {
+                githubUrl = assetUrl;
+                githubPage = item.pageUrl;
+            }
+        }
+        // 资产没有出现在 API 返回里时，按固定命名规则补全
+        const QString assetFile = portable()
+            ? QStringLiteral("ZeroOpenMusic_v%1-portable-win64.zip").arg(best.version)
+            : QStringLiteral("ZeroOpenMusic_v%1_Setup.exe").arg(best.version);
+        if (giteeUrl.isEmpty()) {
+            giteeUrl = QStringLiteral("https://gitee.com/zeroapp/ZeroOpenMusic/releases/download/v%1/%2").arg(best.version, assetFile);
+        }
+        if (githubUrl.isEmpty()) {
+            githubUrl = QStringLiteral("https://github.com/doubao30/ZeroOpenMusic/releases/download/v%1/%2").arg(best.version, assetFile);
+        }
+        m_releasePageUrl = !giteePage.isEmpty() ? giteePage
+            : (!githubPage.isEmpty() ? githubPage
+               : QStringLiteral("https://gitee.com/zeroapp/ZeroOpenMusic/releases/tag/v%1").arg(best.version));
+        // 挂载两个下载地址：优先 Gitee，Gitee 用不了再回退 GitHub
+        if (!giteeUrl.isEmpty()) {
+            m_downloadUrls.append(giteeUrl);
+        }
+        if (!githubUrl.isEmpty() && githubUrl != giteeUrl) {
+            m_downloadUrls.append(githubUrl);
+        }
+        m_downloadUrl = m_downloadUrls.isEmpty() ? QString() : m_downloadUrls.first();
         m_checkMessage = QStringLiteral("发现新版本 v%1").arg(best.version);
         emit updateChanged();
         emit stateChanged();
@@ -320,40 +362,80 @@ void UpdateChecker::openReleasePage()
     QDesktopServices::openUrl(QUrl(url));
 }
 
+void UpdateChecker::openDownloadFolder()
+{
+    QString dirPath = m_downloadPath.isEmpty() ? QCoreApplication::applicationDirPath() : QFileInfo(m_downloadPath).absolutePath();
+    QDesktopServices::openUrl(QUrl::fromLocalFile(dirPath));
+}
+
 void UpdateChecker::downloadAndInstall()
 {
-    if (m_downloading) {
+    if (m_downloading || m_downloadFinished) {
         return;
     }
-    if (m_downloadUrl.isEmpty()) {
+    if (m_downloadUrls.isEmpty()) {
         openReleasePage();
         return;
     }
 
     m_downloadError = false;
+    m_downloadFinished = false;
     m_downloadText.clear();
     m_downloadProgress = 0.0;
+    m_downloadIndex = 0;
 
-    QString suffix = m_latestVersion.isEmpty() ? QStringLiteral("latest") : m_latestVersion;
-    QString dirPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
-    if (dirPath.trimmed().isEmpty()) {
-        dirPath = QDir::tempPath();
+    if (portable()) {
+        const QString dirPath = QCoreApplication::applicationDirPath();
+        QDir dir(dirPath);
+        dir.mkpath(QStringLiteral("."));
+        m_downloadPath = dir.filePath(QStringLiteral("Zero Open Music_%1.zip").arg(m_latestVersion));
+    } else {
+        QString dirPath = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+        if (dirPath.trimmed().isEmpty()) {
+            dirPath = QDir::tempPath();
+        }
+        QDir().mkpath(dirPath);
+        m_downloadPath = QDir(dirPath).filePath(QStringLiteral("ZeroOpenMusic_v%1_Setup.exe").arg(m_latestVersion));
     }
-    QDir().mkpath(dirPath);
-    m_downloadPath = QDir(dirPath).filePath(QStringLiteral("ZeroOpenMusic_v%1_Setup.exe").arg(suffix));
-    QFile::remove(m_downloadPath);
 
-    m_downloadFile = new QFile(m_downloadPath, this);
-    if (!m_downloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        m_downloadFile->deleteLater();
-        m_downloadFile = nullptr;
+    m_downloading = true;
+    emit downloadChanged();
+    startDownloadAttempt();
+}
+
+void UpdateChecker::startDownloadAttempt()
+{
+    if (m_downloadIndex >= m_downloadUrls.size()) {
+        m_downloading = false;
         m_downloadError = true;
-        m_downloadText = QStringLiteral("无法保存安装包，请打开下载页手动下载");
+        m_downloadProgress = 0.0;
+        m_downloadText = portable()
+            ? QStringLiteral("Gitee 与 GitHub 均下载失败，请打开仓库发布页手动下载")
+            : QStringLiteral("下载失败，请打开仓库发布页手动下载");
         emit downloadChanged();
         return;
     }
 
-    QNetworkRequest request{QUrl(m_downloadUrl)};
+    const QString url = m_downloadUrls.at(m_downloadIndex);
+    const bool isGitee = url.contains(QStringLiteral("gitee.com"), Qt::CaseInsensitive);
+    m_downloadSourceLabel = isGitee ? QStringLiteral("Gitee") : QStringLiteral("GitHub");
+    if (m_downloadIndex > 0) {
+        m_downloadProgress = 0.0;
+        m_downloadText = QStringLiteral("Gitee 下载失败，正在改用 GitHub 下载…");
+        emit downloadChanged();
+    }
+
+    QFile::remove(m_downloadPath);
+    m_downloadFile = new QFile(m_downloadPath, this);
+    if (!m_downloadFile->open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+        m_downloadFile->deleteLater();
+        m_downloadFile = nullptr;
+        m_downloadIndex++;
+        startDownloadAttempt();
+        return;
+    }
+
+    QNetworkRequest request{QUrl(url)};
     request.setRawHeader("User-Agent", QByteArray("ZeroOpenMusic/") + APP_VERSION);
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
     m_downloadReply = m_manager->get(request);
@@ -362,9 +444,11 @@ void UpdateChecker::downloadAndInstall()
                 if (total > 0) {
                     m_downloadProgress = qBound(0.0, double(received) / double(total), 1.0);
                 } else {
-                    m_downloadProgress = -1.0;  // 不确定进度
+                    m_downloadProgress = -1.0;
                 }
-                m_downloadText = QStringLiteral("正在下载安装包…");
+                m_downloadText = portable()
+                    ? QStringLiteral("正在从 %1 下载便携版更新包…").arg(m_downloadSourceLabel)
+                    : QStringLiteral("正在从 %1 下载安装包…").arg(m_downloadSourceLabel);
                 emit downloadChanged();
             });
     connect(m_downloadReply, &QNetworkReply::readyRead, this, [this]() {
@@ -388,27 +472,42 @@ void UpdateChecker::downloadAndInstall()
         const qint64 size = QFileInfo(m_downloadPath).size();
         reply->deleteLater();
         m_downloadReply = nullptr;
-        m_downloading = false;
+        const bool success = ok && (httpStatus == 0 || (httpStatus >= 200 && httpStatus < 300)) && size > 1024 * 1024;
 
-        if (ok && (httpStatus == 0 || httpStatus == 200 || httpStatus == 302) && size > 1024 * 1024) {
+        if (success) {
             m_downloadProgress = 1.0;
-            m_downloadText = QStringLiteral("安装包下载完成，正在启动安装程序…");
-            emit downloadChanged();
-            const QString path = m_downloadPath;
-            QTimer::singleShot(300, this, [path]() {
-                QDesktopServices::openUrl(QUrl::fromLocalFile(path));
-            });
-            QTimer::singleShot(1500, qApp, &QCoreApplication::quit);
+            if (portable()) {
+                m_downloading = false;
+                m_downloadFinished = true;
+                m_downloadText = QStringLiteral("便携版更新包已下载到当前软件文件夹：%1").arg(m_downloadPath);
+                emit downloadChanged();
+            } else {
+                m_downloadText = QStringLiteral("安装包下载完成，正在启动安装程序…");
+                emit downloadChanged();
+                const QString path = m_downloadPath;
+                QTimer::singleShot(300, this, [path]() {
+                    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+                });
+                QTimer::singleShot(1500, qApp, &QCoreApplication::quit);
+            }
+            return;
+        }
+
+        QFile::remove(m_downloadPath);
+        m_downloadIndex++;
+        if (m_downloadIndex < m_downloadUrls.size()) {
+            startDownloadAttempt();
         } else {
-            QFile::remove(m_downloadPath);
+            m_downloading = false;
             m_downloadError = true;
             m_downloadProgress = 0.0;
-            m_downloadText = QStringLiteral("下载失败，请打开仓库发布页手动下载");
+            m_downloadText = portable()
+                ? QStringLiteral("Gitee 与 GitHub 均下载失败，请打开仓库发布页手动下载")
+                : QStringLiteral("下载失败，请打开仓库发布页手动下载");
             emit downloadChanged();
         }
     });
 
-    m_downloading = true;
-    m_downloadText = QStringLiteral("正在连接下载服务器…");
+    m_downloadText = QStringLiteral("正在连接 %1 下载服务器…").arg(m_downloadSourceLabel);
     emit downloadChanged();
 }
