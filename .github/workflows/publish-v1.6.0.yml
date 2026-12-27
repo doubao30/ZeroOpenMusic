@@ -1,0 +1,55 @@
+name: Publish v1.6.0 Release
+
+on:
+  push:
+    paths:
+      - '.github/trigger-release'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release assets
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
+          $assets = @(
+            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.0_Setup.exe'; Url = 'https://aka.doubaocdn.com/s/mbpp2NrvVt' },
+            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.0-portable-win64.zip'; Url = 'https://aka.doubaocdn.com/s/xXrXwfYWjC' },
+            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.0-src.zip'; Url = 'https://aka.doubaocdn.com/s/JAe2b4K0rU' },
+            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.0-android.apk'; Url = 'https://aka.doubaocdn.com/s/er1mur8gMR' }
+          )
+          foreach ($a in $assets) {
+            Write-Host "Downloading $($a.Path) ..."
+            Invoke-WebRequest -Uri $a.Url -OutFile $a.Path -UseBasicParsing -TimeoutSec 900
+          }
+          Get-ChildItem release-assets | Select-Object Name, Length | Format-Table -AutoSize
+          $setup = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.0_Setup.exe').Length
+          $portable = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.0-portable-win64.zip').Length
+          $src = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.0-src.zip').Length
+          $apk = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.0-android.apk').Length
+          if ($setup -lt 15000000 -or $portable -lt 25000000 -or $src -lt 1000000 -or $apk -lt 50000) { throw 'Asset size check failed' }
+      - name: Publish GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exists = $true
+          gh release view v1.6.0 --repo "${{ github.repository }}" 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) { $exists = $false }
+          if (-not $exists) {
+            gh release create v1.6.0 --repo "${{ github.repository }}" --title "Zero Open Music v1.6.0" --notes-file release-notes/v1.6.0.md --target main
+          } else {
+            gh release edit v1.6.0 --repo "${{ github.repository }}" --title "Zero Open Music v1.6.0" --notes-file release-notes/v1.6.0.md
+          }
+          Get-ChildItem release-assets | ForEach-Object {
+            gh release upload v1.6.0 $_.FullName --repo "${{ github.repository }}" --clobber
+          }
+          gh release view v1.6.0 --repo "${{ github.repository }}" --json tagName,name,assets
