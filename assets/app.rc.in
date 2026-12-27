@@ -1,0 +1,29 @@
+IDI_ICON1 ICON "@CMAKE_CURRENT_SOURCE_DIR@/assets/app.ico"
+
+1 VERSIONINFO
+ FILEVERSION @APP_VERSION_MAJOR@,@APP_VERSION_MINOR@,@APP_VERSION_PATCH@,0
+ PRODUCTVERSION @APP_VERSION_MAJOR@,@APP_VERSION_MINOR@,@APP_VERSION_PATCH@,0
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS 0x40004L
+ FILETYPE 0x1L
+ FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "Zero Open Music"
+            VALUE "FileDescription", "Zero Open Music - 音乐格式转换器"
+            VALUE "FileVersion", "@APP_VERSION@"
+            VALUE "InternalName", "ZeroOpenMusic"
+            VALUE "OriginalFilename", "Zero Open Music.exe"
+            VALUE "ProductName", "Zero Open Music"
+            VALUE "ProductVersion", "@APP_VERSION@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

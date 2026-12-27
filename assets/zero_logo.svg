@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="0" y="0" width="1024" height="1024" rx="208" fill="#111111"/>
+  <!-- 延续旧版的三条竖条图形 -->
+  <rect x="340" y="267" width="78" height="241" rx="39" fill="#FFFFFF"/>
+  <rect x="476" y="195" width="76" height="384" rx="38" fill="#FFFFFF"/>
+  <rect x="606" y="295" width="78" height="186" rx="39" fill="#FFFFFF"/>
+  <!-- 下方一行小字：Zero Open Music -->
+  <text x="512" y="792" text-anchor="middle" font-family="Lato" font-weight="600" font-size="72" letter-spacing="3.4" fill="#FFFFFF">Zero Open Music</text>
+</svg>
