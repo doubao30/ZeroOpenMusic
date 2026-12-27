@@ -1,0 +1,29 @@
+name: Sync repository files from Gitee
+
+on:
+  push:
+    paths:
+      - '.github/trigger-sync'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync files
+        run: |
+          set -euo pipefail
+          curl -fsSL --connect-timeout 20 --max-time 180 --retry 3 -o /tmp/repo.zip "https://gitee.com/zeroapp/ZeroOpenMusic/repository/archive/master.zip"
+          mkdir -p /tmp/repo_src
+          unzip -q -o /tmp/repo.zip -d /tmp/repo_src
+          src="$(find /tmp/repo_src -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          test -f "$src/README.md"
+          cp -a "$src"/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "docs: sync source, screenshots and release notes from Gitee" || true
+          git push origin HEAD:main
