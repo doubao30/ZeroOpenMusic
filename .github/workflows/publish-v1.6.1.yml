@@ -9,47 +9,37 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-v1.6.1
+  cancel-in-progress: true
+
 jobs:
   publish:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Download release assets
-        shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path release-assets | Out-Null
-          $assets = @(
-            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.1_Setup.exe'; Url = 'https://aka.doubaocdn.com/s/P8qHzCPFUN' },
-            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.1-portable-win64.zip'; Url = 'https://aka.doubaocdn.com/s/aZBoktryf9' },
-            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.1-src.zip'; Url = 'https://aka.doubaocdn.com/s/5KcmHCDxwv' },
-            @{ Path = 'release-assets/ZeroOpenMusic_v1.6.1-android.apk'; Url = 'https://aka.doubaocdn.com/s/rzqveyYrEq' }
-          )
-          foreach ($a in $assets) {
-            Write-Host "Downloading $($a.Path) ..."
-            Invoke-WebRequest -Uri $a.Url -OutFile $a.Path -UseBasicParsing -TimeoutSec 900
-          }
-          Get-ChildItem release-assets | Select-Object Name, Length | Format-Table -AutoSize
-          $setup = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.1_Setup.exe').Length
-          $portable = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.1-portable-win64.zip').Length
-          $src = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.1-src.zip').Length
-          $apk = (Get-Item 'release-assets/ZeroOpenMusic_v1.6.1-android.apk').Length
-          if ($setup -lt 15000000 -or $portable -lt 25000000 -or $src -lt 1000000 -or $apk -lt 50000) { throw 'Asset size check failed' }
+          set -euo pipefail
+          mkdir -p release-assets
+          curl -fL --retry 5 --retry-delay 3 --connect-timeout 20 --max-time 600 -o release-assets/ZeroOpenMusic_v1.6.1_Setup.exe https://aka.doubaocdn.com/s/P8qHzCPFUN
+          curl -fL --retry 5 --retry-delay 3 --connect-timeout 20 --max-time 600 -o release-assets/ZeroOpenMusic_v1.6.1-portable-win64.zip https://aka.doubaocdn.com/s/aZBoktryf9
+          curl -fL --retry 5 --retry-delay 3 --connect-timeout 20 --max-time 600 -o release-assets/ZeroOpenMusic_v1.6.1-src.zip https://aka.doubaocdn.com/s/5KcmHCDxwv
+          curl -fL --retry 5 --retry-delay 3 --connect-timeout 20 --max-time 600 -o release-assets/ZeroOpenMusic_v1.6.1-android.apk https://aka.doubaocdn.com/s/rzqveyYrEq
+          ls -lh release-assets
+          test $(stat -c%s release-assets/ZeroOpenMusic_v1.6.1_Setup.exe) -ge 15000000
+          test $(stat -c%s release-assets/ZeroOpenMusic_v1.6.1-portable-win64.zip) -ge 25000000
+          test $(stat -c%s release-assets/ZeroOpenMusic_v1.6.1-src.zip) -ge 1000000
+          test $(stat -c%s release-assets/ZeroOpenMusic_v1.6.1-android.apk) -ge 50000
       - name: Publish GitHub Release
-        shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $ErrorActionPreference = 'Stop'
-          $exists = $true
-          gh release view v1.6.1 --repo "${{ github.repository }}" 2>$null | Out-Null
-          if ($LASTEXITCODE -ne 0) { $exists = $false }
-          if (-not $exists) {
+          set -euo pipefail
+          if ! gh release view v1.6.1 --repo "${{ github.repository }}" >/dev/null 2>&1; then
             gh release create v1.6.1 --repo "${{ github.repository }}" --title "Zero Open Music v1.6.1" --notes-file release-notes/v1.6.1.md --target main
-          } else {
+          else
             gh release edit v1.6.1 --repo "${{ github.repository }}" --title "Zero Open Music v1.6.1" --notes-file release-notes/v1.6.1.md
-          }
-          Get-ChildItem release-assets | ForEach-Object {
-            gh release upload v1.6.1 $_.FullName --repo "${{ github.repository }}" --clobber
-          }
+          fi
+          gh release upload v1.6.1 release-assets/* --repo "${{ github.repository }}" --clobber
           gh release view v1.6.1 --repo "${{ github.repository }}" --json tagName,name,assets
