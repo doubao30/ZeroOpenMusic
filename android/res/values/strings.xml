@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Zero Open Music</string>
-    <string name="version">v1.6.0</string>
+    <string name="version">v1.6.1</string>
     <string name="settings">设置</string>
     <string name="select_files">选择文件</string>
     <string name="select_folder">选择文件夹</string>

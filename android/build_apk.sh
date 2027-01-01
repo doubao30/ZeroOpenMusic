@@ -11,8 +11,8 @@ JAVA_HOME="${JAVA_HOME:-/home/user/jdk17}"
 export JAVA_HOME
 export PATH="$JAVA_HOME/bin:$PATH"
 
-VERSION_NAME="1.6.0"
-VERSION_CODE="160"
+VERSION_NAME="1.6.1"
+VERSION_CODE="161"
 APK_NAME="ZeroOpenMusic_v${VERSION_NAME}-android.apk"
 
 cd "$SCRIPT_DIR"

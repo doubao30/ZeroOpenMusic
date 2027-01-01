@@ -60,9 +60,13 @@ target_link_libraries(ZeroOpenMusic PRIVATE
     Qt6::QuickControls2
 )
 
-# MinGW 交叉编译时，Qt6EntryPoint 静态库引用了栈保护符号，需要把 libssp 放到链接行末尾
+# MinGW 交叉编译时，Qt6EntryPoint 静态库引用了栈保护符号，需要把 libssp 放到链接行末尾；
+# 部分较新的 MinGW 自带栈保护实现，没有单独的 libssp，检测不到时就不追加。
 if(MINGW)
-    set(CMAKE_CXX_STANDARD_LIBRARIES "${CMAKE_CXX_STANDARD_LIBRARIES} -lssp")
+    find_library(SSP_LIBRARY NAMES ssp)
+    if(SSP_LIBRARY)
+        set(CMAKE_CXX_STANDARD_LIBRARIES "${CMAKE_CXX_STANDARD_LIBRARIES} -lssp")
+    endif()
 endif()
 
 target_compile_definitions(ZeroOpenMusic PRIVATE APP_VERSION="${APP_VERSION}")

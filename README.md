@@ -66,18 +66,18 @@
 
 ### 安装版
 
-1. 双击 `ZeroOpenMusic_v1.6.0_Setup.exe`
+1. 双击 `ZeroOpenMusic_v1.6.1_Setup.exe`
 2. 安装程序会自动安装到当前用户的 `%LOCALAPPDATA%\Programs\Zero Open Music`，并创建桌面快捷方式和开始菜单快捷方式
 3. 安装完成后勾选「立即运行 Zero Open Music」即可打开
 
 ### 便携版
 
-1. 解压 `ZeroOpenMusic_v1.6.0-portable-win64.zip` 到任意文件夹（请整文件夹使用，不要只复制 exe）
+1. 解压 `ZeroOpenMusic_v1.6.1-portable-win64.zip` 到任意文件夹（请整文件夹使用，不要只复制 exe）
 2. 双击文件夹里的 `Zero Open Music.exe`，无需安装
 
 ### Android（安卓）版
 
-1. 下载并安装 `ZeroOpenMusic_v1.6.0-android.apk`（支持 Android 6.0 及以上）
+1. 下载并安装 `ZeroOpenMusic_v1.6.1-android.apk`（支持 Android 6.0 及以上）
 2. 打开后点「选择文件」（可多选）或「选择文件夹」导入加密音频；默认输出到应用专属的 `Music/Zero Open Music`，也可以点「选择…」切换到自定义文件夹
 3. 点「开始转换」；竖屏、横屏都可正常使用，横屏会自动变为左右双栏布局
 4. 安卓版启动时会自动检查更新；发现新版本会弹出版本号与更新内容，点「立即更新」优先前往 Gitee 下载最新 APK，Gitee 不可用时自动改用 GitHub
@@ -137,7 +137,7 @@
 ```bash
 # 需要 JDK 17、Android SDK platform 34 与 build-tools 34.0.0
 ANDROID_SDK_ROOT=/path/to/android-sdk bash android/build_apk.sh
-# 输出：android/build/ZeroOpenMusic_v1.6.0-android.apk
+# 输出：android/build/ZeroOpenMusic_v1.6.1-android.apk
 ```
 
 ### Windows

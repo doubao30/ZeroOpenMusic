@@ -6,14 +6,14 @@ Unicode True
   !define PROJECT_DIR ".."
 !endif
 !ifndef RELEASE_DIR
-  !define RELEASE_DIR "${PROJECT_DIR}/../release/ZeroOpenMusic_v1.6.0"
+  !define RELEASE_DIR "${PROJECT_DIR}/../release/ZeroOpenMusic_v1.6.1"
 !endif
 !ifndef OUTFILE
-  !define OUTFILE "${PROJECT_DIR}/../ZeroOpenMusic_v1.6.0_Setup.exe"
+  !define OUTFILE "${PROJECT_DIR}/../ZeroOpenMusic_v1.6.1_Setup.exe"
 !endif
 
 !define APP_NAME "Zero Open Music"
-!define APP_VERSION "1.6.0"
+!define APP_VERSION "1.6.1"
 !define APP_PUBLISHER "doubao30"
 !define APP_EXE "Zero Open Music.exe"
 !define APP_UNINSTALL "Uninstall Zero Open Music.exe"
@@ -29,7 +29,7 @@ ShowUninstDetails show
 BrandingText "Zero Open Music"
 SetCompressor /SOLID lzma
 
-VIProductVersion "1.6.0.0"
+VIProductVersion "1.6.1.0"
 VIAddVersionKey /LANG=2052 "ProductName" "${APP_NAME}"
 VIAddVersionKey /LANG=2052 "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"
@@ -38,12 +38,12 @@ VIAddVersionKey /LANG=2052 "CompanyName" "${APP_PUBLISHER}"
 VIAddVersionKey /LANG=2052 "LegalCopyright" "GPL-3.0 · doubao30"
 VIAddVersionKey /LANG=2052 "OriginalFilename" "ZeroOpenMusic_v${APP_VERSION}_Setup.exe"
 
-!define MUI_ICON "${PROJECT_DIR}/assets/app.ico"
-!define MUI_UNICON "${PROJECT_DIR}/assets/app.ico"
+!define MUI_ICON "${PROJECT_DIR}\assets\app.ico"
+!define MUI_UNICON "${PROJECT_DIR}\assets\app.ico"
 !define MUI_ABORTWARNING
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${APP_EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "立即运行 ${APP_NAME}"
-!define MUI_WELCOMEFINISHPAGE_BITMAP "${PROJECT_DIR}/installer/sidebar.bmp"
+!define MUI_WELCOMEFINISHPAGE_BITMAP "${PROJECT_DIR}\installer\sidebar.bmp"
 
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -56,7 +56,7 @@ VIAddVersionKey /LANG=2052 "OriginalFilename" "ZeroOpenMusic_v${APP_VERSION}_Set
 Section "Zero Open Music" SecMain
   SetOutPath "$INSTDIR"
   SetOverwrite on
-  File /r "${RELEASE_DIR}/*.*"
+  File /r "${RELEASE_DIR}\*.*"
   WriteUninstaller "$INSTDIR\${APP_UNINSTALL}"
 
   CreateDirectory "$SMPROGRAMS\Zero Open Music"
